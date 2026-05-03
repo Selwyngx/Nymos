@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nymos Ultimate 👁️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* DYNAMIC THEME AND GLOBAL VARIABLES */
+        :root {
+            --bg-base: #050505;
+            --bg-surface: #121212;
+            --bg-elevated: #1c1c1c;
+            --primary: #d30000;
+            --primary-grad: linear-gradient(135deg, #d30000, #590000);
+            --primary-glow: rgba(211, 0, 0, 0.3);
+            --wrapped-grad: linear-gradient(135deg, #d30000, #590000);
+            --text-main: #f0f0f0;
+            --text-muted: #888888;
+            --border: #2a2a2a;
+            --danger: #ff3333;
+            --success: #00cc66;
+            --warning: #ffaa00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+        body { background: var(--bg-base); color: var(--text-main); padding-bottom: 100px; overflow-x: hidden; transition: background 0.3s; }
+
+        /* HEADER AND NAVIGATION */
+        header { background: var(--bg-surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; transition: 0.3s; }
+        .top-bar { padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 8px; letter-spacing: 1px; }
+        .logo span { color: var(--primary); transition: color 0.3s; }
+        .btn-s { background: var(--bg-elevated); color: #fff; border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; }
+        .btn-s:hover { background: var(--primary); border-color: var(--primary); }
+        .tabs { display: flex; overflow-x: auto; gap: 5px; padding: 0 10px 10px; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { white-space: nowrap; padding: 8px 15px; border-radius: 20px; font-size: 13px; font-weight: 800; color: var(--text-muted); cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+        .tab.active { background: var(--primary-glow); color: var(--primary); border-color: var(--primary); }
+
+        /* VIEWS WITH TRANSITION */
+        .view { display: none; padding: 15px; animation: fadeIn 0.15s ease-out; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* STATUS BARS AND TABS */
+        .kotatsu-top-bar { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; }
+        .search-container { flex: 1; position: relative; }
+        .search-container span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+        .search-container input { width: 100%; padding: 10px 10px 10px 35px; border-radius: 20px; background: var(--bg-elevated); border: 1px solid var(--border); color: #fff; height: 42px; outline: none; font-size: 13px; transition: 0.2s; }
+        .search-container input:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
+        
+        .status-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 15px; scrollbar-width: none; padding-bottom: 5px; }
+        .status-tabs::-webkit-scrollbar { display: none; }
+        .status-tab { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; color: var(--text-muted); background: var(--bg-elevated); cursor: pointer; white-space: nowrap; transition: 0.2s; border: 1px solid var(--border); }
+        .status-tab.active { background: var(--primary-glow); color: var(--primary); border-color: var(--primary); }
+        .adv-filters { display: none; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px; border-radius: 12px; background: var(--bg-surface); border: 1px dashed var(--border); margin-bottom: 15px; }
+        
+        /* GRIDS (LIBRARY) */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; position: relative; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; }
+        .card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 5px 15px var(--primary-glow); }
+        .card-img-wrapper { position: relative; width: 100%; height: 190px; }
+        .card-img-wrapper img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1); }
+        .card-prog-bg { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: rgba(0,0,0,0.8); z-index: 3; }
+        .card-prog-fill { height: 100%; background: var(--primary-grad); box-shadow: 0 -2px 5px var(--primary); transition: width 0.3s; }
+        .card-badge { position: absolute; top: 5px; right: 5px; background: var(--primary-grad); font-size: 9px; padding: 3px 6px; border-radius: 4px; font-weight: 900; text-transform: uppercase; z-index: 2; color:#fff; }
+        .card-cap-badge { position: absolute; bottom: 8px; right: 5px; background: rgba(0,0,0,0.8); font-size: 10px; padding: 3px 6px; border-radius: 4px; font-weight: bold; z-index: 2; border: 1px solid var(--border); color: #fff; }
+        .card-fav { position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.8); border-radius: 50%; width: 24px; height: 24px; text-align: center; line-height: 24px; z-index: 2; }
+        .card-info { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .card-title { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; color: #fff; text-align: center; }
+        .card-author { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+
+        .grid.list-mode { display: flex; flex-direction: column; gap: 10px; }
+        .grid.list-mode .card { flex-direction: row; height: 110px; }
+        .grid.list-mode .card-img-wrapper { width: 75px; height: 100%; flex-shrink: 0; }
+        .grid.list-mode .card-info { justify-content: flex-start; padding: 10px; overflow: hidden; flex: 1; }
+        .grid.list-mode .card-title { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 4px; text-align: left; }
+        .grid.list-mode .card-author { font-size: 11px; margin-bottom: 6px; text-align: left; }
+        .grid.list-mode .card-cap-badge { top: 5px; bottom: auto; background: var(--bg-elevated); }
+
+        .grid.compact-mode { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        @media (min-width: 600px) { .grid.compact-mode { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } }
+        .grid.compact-mode .card { background: transparent; border: none; border-radius: 0; box-shadow: none; }
+        .grid.compact-mode .card:hover { transform: scale(1.02); box-shadow: none; }
+        .grid.compact-mode .card-img-wrapper { height: auto; aspect-ratio: 2/3; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+        .grid.compact-mode .card-info { padding: 6px 2px 0 2px; justify-content: flex-start; }
+        .grid.compact-mode .card-title { font-size: 11px; font-weight: bold; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; text-align: left; margin-bottom: 0; }
+        .grid.compact-mode .card-author { display: none; }
+        .grid.compact-mode .card-cap-badge { bottom: 5px; right: 5px; top: auto; font-size: 9px; padding: 2px 4px; background: rgba(0,0,0,0.85); border: none; }
+
+        /* FORMS AND INPUTS */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--bg-surface); padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+        .full-w { grid-column: span 2; }
+        label { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top:5px; }
+        input, select, textarea { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border); color: #fff; padding: 12px; border-radius: 8px; font-size: 13px; outline: none; transition: 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        .btn-primary { background: var(--primary-grad); color: #fff; border: none; padding: 15px; border-radius: 8px; font-size: 14px; font-weight: 900; cursor: pointer; text-transform: uppercase; width: 100%; transition: 0.2s; letter-spacing: 1px; }
+        .btn-primary:hover { opacity: 0.9; box-shadow: 0 0 15px var(--primary-glow); }
+        
+        .chips-container { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px 0 10px 0; max-height: 120px; overflow-y: auto; scrollbar-width: none; }
+        .chips-container::-webkit-scrollbar { display: none; }
+        .chip { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); padding: 5px 12px; border-radius: 15px; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+        .chip:hover { border-color: var(--primary); color: #fff; }
+
+        /* GENERAL MODALS */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; justify-content: center; align-items: center; padding: 15px; }
+        .m-cont { background: var(--bg-surface); width: 100%; max-width: 450px; max-height: 90vh; border-radius: 15px; overflow-y: auto; position: relative; border: 1px solid var(--border); }
+        .m-body { padding: 20px; }
+        .m-title { font-size: 20px; font-weight: 900; color: #fff; }
+        .m-author { color: var(--primary); font-weight: 800; font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .m-stats-row { display: flex; justify-content: space-between; font-size: 12px; color: #ccc; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+        .m-label { font-size: 11px; font-weight: 900; color: var(--text-muted); text-transform: uppercase; margin-top: 15px; display: block; }
+        .m-text { font-size: 13px; color: #ddd; line-height: 1.6; margin-top: 5px; }
+        .tag-v { background: var(--bg-elevated); padding: 4px 10px; border-radius: 8px; font-size: 11px; color: var(--primary); margin: 5px 5px 0 0; display: inline-block; font-weight: 700; border: 1px solid var(--border); }
+        .m-acts { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .quick-action-btn { background: var(--bg-elevated); border: 1px solid var(--primary); color: var(--primary); padding: 8px; border-radius: 8px; font-weight: 800; cursor: pointer; flex: 1; text-align: center; transition: 0.2s; }
+        .m-quote { border-left: 3px solid var(--primary); padding: 12px; font-style: italic; color: #eee; margin-top: 5px; background: rgba(255,255,255,0.03); border-radius: 0 8px 8px 0; font-size: 13px; }
+        .m-music { background: var(--bg-elevated); border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-size: 12px; margin-top: 10px; color: #ccc; display: flex; align-items: center; gap: 8px; }
+        .m-music a { color: var(--success); text-decoration: none; font-weight: bold; }
+
+        /* PROFILE (WALL AND THEMES) */
+        .profile-header { display: flex; align-items: center; gap: 15px; padding: 20px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 15px; margin-bottom: 20px; position: relative; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .profile-avatar { width: 70px; height: 70px; background: var(--bg-elevated); border: 3px solid var(--primary); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 30px; box-shadow: 0 0 20px var(--primary-glow); overflow: hidden; transition: 0.3s; }
+        .btn-edit-profile { position: absolute; top: 15px; right: 15px; background: var(--bg-elevated); border: 1px solid var(--border); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .theme-selector { background: var(--bg-surface); border: 1px solid var(--border); padding: 20px; border-radius: 15px; margin-bottom: 25px; }
+        .theme-circles { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+        .theme-circle { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 3px solid var(--bg-base); box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .theme-circle.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+        
+        .badges-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .badge { background: var(--bg-surface); border: 1px solid var(--border); padding: 15px 10px; border-radius: 12px; text-align: center; cursor: pointer; transition: 0.3s; position: relative; }
+        .badge.locked { filter: grayscale(1); opacity: 0.8; }
+        .badge.locked .badge-icon { opacity: 0.4; } 
+        .badge.unlocked { border-color: var(--primary); background: var(--primary-glow); box-shadow: 0 0 12px var(--primary-glow); }
+        .badge-icon { font-size: 28px; margin-bottom: 8px; }
+        .badge-title { font-size: 12px; font-weight: 900; color: #fff; text-transform: uppercase; }
+
+        /* FOLDER DECORATION (WITH TEXTURE OVERLAY) */
+        .folder-card-big { border-radius: 12px; padding: 20px 15px; text-align: center; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--bg-surface); min-height: 140px; }
+        .folder-card-big:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        
+        /* THE SECRET OF TEXTURES: An extra layer (overlay) so the gradient doesn't glitch */
+        .folder-texture { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0.8; }
+        .txt-dots { background-image: radial-gradient(rgba(255,255,255,0.3) 1px, transparent 1px); background-size: 10px 10px; }
+        .txt-lines { background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.08) 10px, rgba(255,255,255,0.08) 11px); }
+
+        .folder-icon { font-size: 35px; margin-bottom: 5px; filter: drop-shadow(0px 4px 5px rgba(0,0,0,0.5)); z-index: 2; position: relative; }
+        .folder-name { font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 2px; z-index: 2; position: relative; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .folder-desc { font-size: 10px; color: #ddd; margin-bottom: 8px; z-index: 2; position: relative; text-shadow: 0 1px 2px rgba(0,0,0,0.8); font-style: italic; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .folder-prog-wrap { width: 80%; background: rgba(0,0,0,0.6); border-radius: 10px; padding: 2px; z-index: 2; position: relative; margin-top: 5px; border: 1px solid var(--border); }
+        .folder-prog-bar { height: 4px; border-radius: 5px; transition: width 0.3s; }
+        .folder-prog-text { font-size: 9px; color: #fff; font-weight: bold; margin-top: 2px; z-index: 2; position: relative; }
+        .folder-badge { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight:900; z-index: 3; color:#fff; background: rgba(0,0,0,0.8); padding:4px 8px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); }
+        
+        .color-mix-row { display: flex; align-items: center; gap: 15px; margin-top: 5px; justify-content: center; background: var(--bg-elevated); padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
+        .color-mix-row input[type="color"] { -webkit-appearance: none; border: 2px solid var(--border); width: 45px; height: 45px; border-radius: 50%; cursor: pointer; padding: 0; background: none; }
+        .color-mix-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-mix-row input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+        .anim-slide-up { animation: slideUp 0.4s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* SIMPLE STATISTICS */
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: var(--bg-surface); border: 1px solid var(--border); padding: 20px 15px; border-radius: 15px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .stat-box::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--primary-grad); transition: 0.3s; }
+        .stat-number { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 5px; text-shadow: 0 0 15px var(--primary-glow); }
+        .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 800; text-transform: uppercase; }
+        .goals-box { background: var(--bg-surface); border: 1px solid var(--border); padding: 20px; border-radius: 15px; margin-bottom: 20px; position: relative; overflow: hidden; }
+        .goals-title { color: #fff; font-weight: 900; font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .progress-bg { background: var(--bg-base); height: 12px; border-radius: 6px; overflow: hidden; margin-bottom: 5px; border: 1px solid var(--border); }
+        .progress-fill { background: var(--primary-grad); height: 100%; width: 0%; transition: width 0.5s; box-shadow: 0 0 10px var(--primary); }
+
+        /* ADVANCED STATISTICS */
+        .stats-user-header { text-align: center; margin-bottom: 20px; }
+        .stats-user-title { font-size: 22px; font-weight: 900; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+        .st-block { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .st-block-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 900; margin-bottom: 10px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 5px; }
+        .st-top-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+        .st-top-item b { display: block; font-size: 20px; color: #fff; font-weight: 900; }
+        .st-top-item span { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+        .st-avg-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0; }
+        .st-avg-number { font-size: 42px; font-weight: 900; color: var(--warning); text-shadow: 0 0 20px rgba(255, 170, 0, 0.3); line-height: 1; }
+        .st-avg-stars { font-size: 16px; color: var(--warning); margin-top: 5px; }
+        .st-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .st-list-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .st-list-name { font-size: 13px; color: #fff; font-weight: bold; }
+        .st-list-val { font-size: 12px; color: var(--primary); font-weight: 900; background: var(--primary-glow); padding: 2px 8px; border-radius: 12px; }
+        .st-card-mini { display: flex; gap: 10px; align-items: center; background: var(--bg-base); padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border); }
+        .st-card-mini img { width: 40px; height: 60px; object-fit: cover; border-radius: 4px; }
+        .st-card-info { flex: 1; overflow: hidden; }
+        .st-card-info b { font-size: 13px; color: #fff; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-card-info span { font-size: 11px; color: var(--text-muted); }
+        .st-card-badge { font-size: 10px; font-weight: 900; color: var(--bg-surface); padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
+        .st-week-chart { display: flex; justify-content: space-between; align-items: flex-end; height: 60px; margin-top: 10px; padding: 0 10px; }
+        .st-bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 12%; }
+        .st-bar-fill { width: 100%; background: var(--primary-grad); border-radius: 4px 4px 0 0; min-height: 4px; transition: 0.5s; }
+        .st-bar-day { font-size: 9px; color: var(--text-muted); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-bar">
+            <div class="logo">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0px 0px 5px var(--primary)); transition: stroke 0.3s;">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3" fill="var(--primary)"></circle>
+                </svg>
+                NY<span>MOS</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-s" onclick="exportData()">Export</button>
+                <button class="btn-s" onclick="document.getElementById('importFile').click()">Import</button>
+                <input type="file" id="importFile" style="display:none" onchange="importData(event)" accept=".json" multiple>
+            </div>
+        </div>
+        <div class="tabs">
+            <div class="tab active" id="tab-inicio" onclick="switchView('inicio')">Add</div>
+            <div class="tab" id="tab-biblioteca" onclick="switchView('biblioteca')">Library</div>
+            <div class="tab" id="tab-pastas" onclick="switchView('pastas')">Folders</div>
+            <div class="tab" id="tab-estatisticas" onclick="switchView('estatisticas')">Status</div>
+            <div class="tab" id="tab-perfil" onclick="switchView('perfil')">Profile & Themes</div>
+            <div class="tab" id="tab-rankings" onclick="switchView('rankings')">Rankings</div>
+        </div>
+    </header>
+
+    <main>
+        <div id="view-inicio" class="view active">
+            <div style="background:var(--bg-surface); padding:15px; border-radius:10px; margin-bottom:15px; border:1px solid var(--border);">
+                <label style="color:var(--warning); margin-top:0;">🚨 Checker: Have I read this?</label>
+                <div style="display:flex; gap:10px; margin-top:5px;">
+                    <input type="text" id="check-url" placeholder="Paste the link or title here..." style="flex:1;">
+                    <button class="btn-s" onclick="checkFicExists()" style="background:var(--warning); color:#000; border:none;">Check</button>
+                </div>
+            </div>
+
+            <form class="form-grid" id="ficForm" onsubmit="saveFic(event)">
+                <input type="hidden" id="edit-id">
+                <div class="full-w"><label>Title *</label><input type="text" id="inp-tit" required></div>
+                <div><label>Author *</label><input type="text" id="inp-aut" required></div>
+                <div><label>Status</label>
+                    <select id="inp-sta">
+                        <option value="Lendo">Reading</option>
+                        <option value="Para Ler">Plan to Read</option>
+                        <option value="Concluído">Completed</option>
+                        <option value="Pausado">On Hold</option>
+                        <option value="Dropado">Dropped</option>
+                    </select>
+                </div>
+                <div><label>Chapters</label><input type="text" id="inp-cap" placeholder="Ex: 5/20"></div>
+                <div><label>Words (Word Count)</label><input type="number" id="inp-wds" placeholder="Ex: 50000" min="0"></div>
+                <div><label>Rating (0.0 to 5.0)</label><input type="number" id="inp-rat" placeholder="Ex: 4.5" step="0.1" min="0" max="5"></div>
+                <div><label>Favorite?</label><select id="inp-fav"><option value="0">No</option><option value="1">Yes ⭐</option></select></div>
+                <div><label>Times Reread</label><input type="number" id="inp-rer" placeholder="0" min="0"></div>
+                
+                <div class="full-w"><label>Folder / Custom List</label><input type="text" id="inp-fol" placeholder="Ex: Comfort Fics, For Vacations..."></div>
+                <div class="full-w"><label>Work Link</label><input type="text" id="inp-lnk"></div>
+                
+                <div class="full-w">
+                    <label>Tags (Genres and Tropes)</label>
+                    <input type="text" id="inp-tag" placeholder="Add or click on the options below...">
+                    <div class="chips-container" id="c-tag"></div>
+                </div>
+                
+                <div class="full-w">
+                    <label>Warnings / Triggers</label>
+                    <input type="text" id="inp-war" placeholder="Add or click on the options below...">
+                    <div class="chips-container" id="c-war"></div>
+                </div>
+
+                <div class="full-w"><label>Synopsis</label><textarea id="inp-syn" rows="3"></textarea></div>
+                <div class="full-w"><label>My Review</label><textarea id="inp-rev" rows="2"></textarea></div>
+                
+                <div class="full-w"><label style="color:var(--primary);">💬 Unforgettable Quote</label><textarea id="inp-quote" rows="2" placeholder="That phrase that left a mark..."></textarea></div>
+                <div class="full-w"><label style="color:var(--success);">🎵 Music / Soundtrack</label><input type="text" id="inp-music" placeholder="Ex: Arctic Monkeys - 505"></div>
+                <div class="full-w"><label style="color:var(--danger);">⚠️ Secret Notes (Spoilers)</label><textarea id="inp-spl" rows="2" placeholder="Note down the plot twists..."></textarea></div>
+
+                <div class="full-w">
+                    <label>Cover (Image)</label>
+                    <input type="file" id="inp-cov" accept="image/*">
+                    <div style="font-size: 10px; color: var(--warning); margin-top: 5px;">*To keep the current cover, leave blank.</div>
+                </div>
+                <button type="submit" class="btn-primary" id="btn-save" style="margin-top: 10px; grid-column: span 2;">Save to Nymos</button>
+            </form>
+        </div>
+
+        <div id="view-biblioteca" class="view">
+            <div class="kotatsu-top-bar">
+                <div class="search-container">
+                    <span>🔍</span><input type="text" id="f-busca" placeholder="Search title or author..." oninput="renderGrids()">
+                </div>
+                <button class="btn-s" id="btn-view-toggle" onclick="cycleViewMode()" style="height:42px; width:42px; padding:0; font-size:18px;">📄</button>
+                <button class="btn-s" onclick="toggleAdvFilters()" style="height:42px; width:42px; padding:0; font-size:18px;">⚙️</button>
+            </div>
+
+            <div class="status-tabs">
+                <div class="status-tab active" onclick="setStatusTab('all', this)">All</div>
+                <div class="status-tab" onclick="setStatusTab('lendo', this)">Reading</div>
+                <div class="status-tab" onclick="setStatusTab('para ler', this)">Plan to Read</div>
+                <div class="status-tab" onclick="setStatusTab('concluído', this)">Completed</div>
+                <div class="status-tab" onclick="setStatusTab('pausado', this)">On Hold</div>
+                <div class="status-tab" onclick="setStatusTab('dropado', this)">Dropped</div>
+            </div>
+
+            <div class="adv-filters" id="adv-filt-box">
+                <select id="f-fav" onchange="renderGrids()"><option value="all">Favorites & Normal</option><option value="1">⭐ Only Favorites</option></select>
+                <select id="f-ordem" onchange="renderGrids()"><option value="rec">Most Recent</option><option value="az">A-Z</option><option value="za">Z-A</option></select>
+                <input type="text" id="f-tag-filt" placeholder="Filter Tag (ex: ABO)" oninput="renderGrids()" class="full-w">
+                <div style="display:flex; gap:10px; margin-top:5px; grid-column: span 2;">
+                    <button class="btn-primary" onclick="spinRoulette()" style="flex:1; background:var(--wrapped-grad); font-size: 11px; padding: 12px;">🎲 TBR ROULETTE</button>
+                    <button class="btn-primary" onclick="spinFavorites()" style="flex:1; background:var(--warning); color:#000; font-size: 11px; padding: 12px;">✨ REMINISCE</button>
+                </div>
+            </div>
+            <div class="grid" id="grid-all"></div>
+        </div>
+
+        <div id="view-pastas" class="view">
+            <div class="grid" id="grid-pastas" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));"></div>
+            
+            <div id="pasta-aberta" style="display:none; padding: 15px; border-radius: 12px; margin-bottom: 15px; position: relative;">
+                <button class="btn-s" onclick="fecharPasta()" style="margin-bottom:15px; background: rgba(0,0,0,0.6); padding:8px 15px;">⬅ Back</button>
+                <button class="btn-s" onclick="abrirDecoracaoPasta()" style="position:absolute; top:15px; right:15px; background: rgba(0,0,0,0.6);">🎨 Decorate</button>
+                
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px; justify-content: center; flex-direction: column; text-align: center;">
+                    <span id="pasta-icon-disp" style="font-size:45px; filter: drop-shadow(0px 0px 10px rgba(255,255,255,0.2));">📁</span>
+                    <h2 id="titulo-pasta" style="color:#fff; font-weight:900; font-size: 22px; text-transform: uppercase;"></h2>
+                    <p id="desc-pasta" style="font-size: 11px; color: #ddd; font-style: italic; max-width: 80%;"></p>
+                </div>
+                <div class="grid" id="grid-pasta-conteudo"></div>
+            </div>
+        </div>
+
+        <div id="view-estatisticas" class="view">
+            <div class="goals-box" style="border-color:var(--success); background: rgba(0, 204, 102, 0.05);">
+                <div class="goals-title" style="color:var(--success);"><span>Daily Chapter Goal</span><span id="goal-msg" style="color:#fff; font-weight:normal;">Calculating...</span></div>
+                <div class="progress-bg"><div class="progress-fill" id="goal-bar" style="background:var(--success); box-shadow:0 0 10px var(--success);"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:10px; margin-top:5px; color:var(--text-muted)"><span id="goal-text">0/5 read</span><span style="cursor:pointer; text-decoration:underline;" onclick="setGoal('diaria')">Change Goal</span></div>
+            </div>
+            
+            <h3 style="margin-bottom: 15px; color:#fff;">📈 Library Overview</h3>
+            <div class="stat-grid">
+                <div class="stat-box" style="grid-column: span 2;"><div class="stat-label" style="color:var(--warning);">🔥 Streak (Days Reading)</div><div class="stat-number" id="s-streak" style="font-size:36px; color:var(--warning);">0</div></div>
+                <div class="stat-box"><div class="stat-label">Total in Library</div><div class="stat-number" id="s-tot">0</div></div>
+                <div class="stat-box"><div class="stat-label" style="color:var(--success);">Completed</div><div class="stat-number" id="s-con" style="color:var(--success);">0</div></div>
+                <div class="stat-box" style="grid-column: span 2;"><div class="stat-label" style="color:var(--primary);">Total Words Read</div><div class="stat-number" id="s-wds" style="font-size:32px;">0</div></div>
+            </div>
+        </div>
+
+        <div id="view-perfil" class="view">
+            <div class="profile-header">
+                <div class="profile-avatar" id="prof-avatar-disp">👁️</div>
+                <div class="profile-info">
+                    <h2 id="prof-name-disp" style="font-size:18px; font-weight:900; color:#fff;">@reader_investigator</h2>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Level <span id="user-level" style="color:var(--primary); font-weight:bold;">1</span> • Investigating the Multiverse</p>
+                </div>
+                <button class="btn-edit-profile" onclick="openProfileEdit()">✏️ Edit</button>
+            </div>
+
+            <button class="btn-primary" style="margin-bottom: 25px; display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 10;" onclick="openUserStats()">
+                <span style="font-size: 18px;">📊</span> VIEW MY ADVANCED STATISTICS
+            </button>
+
+            <div class="theme-selector">
+                <h3 style="color:#fff; font-size:14px; margin-bottom:5px;">🎨 Themes (Mixes and Gradients)</h3>
+                <p style="font-size:11px; color:var(--text-muted); margin-bottom:15px;">Choose the color that matches your vibe today.</p>
+                <div class="theme-circles" id="themes-container"></div>
+            </div>
+
+            <div class="badges-header"><h3 style="color:#fff; margin-bottom: 10px;">🏅 Achievement Wall</h3></div>
+            <div class="badges-grid" id="badges-container"></div>
+        </div>
+
+        <div id="view-rankings" class="view">
+            <h3 style="color:var(--warning); margin-bottom:15px;">👑 Top 10 Best Ratings</h3><div id="rank-top"></div>
+            <h3 style="color:var(--primary); margin-top:25px; margin-bottom:15px;">🔁 Top Most Reread</h3><div id="rank-rer"></div>
+            <h3 style="color:var(--danger); margin-top:25px; margin-bottom:15px;">🗑️ Worst Experiences (Ratings)</h3><div id="rank-worst"></div>
+        </div>
+    </main>
+
+    <div class="modal" id="modal-obra">
+        <div class="m-cont">
+            <button onclick="document.getElementById('modal-obra').style.display='none'" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.8);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:10;border-radius:50%;width:35px;height:35px;">×</button>
+            <img src="" id="m-cov" style="width:100%;height:220px;object-fit:cover;">
+            
+            <div class="m-body">
+                <h3 id="m-tit" class="m-title"></h3>
+                <div class="m-author"><span id="m-aut"></span></div>
+                
+                <button class="btn-primary" style="width:100%; margin-bottom:15px; font-size: 13px; padding: 12px; background: var(--primary-grad); border:none;" onclick="abrirModalAutor()">👤 View Author Profile</button>
+                
+                <div class="m-stats-row" style="flex-wrap:wrap; gap:5px;">
+                    <span id="m-sta" style="font-weight:900; color:#fff;"></span><span id="m-fol" style="color:var(--primary); font-weight:bold;"></span><span id="m-cap"></span><span id="m-wds" style="color:var(--success);"></span><span id="m-fav" style="color:var(--warning);"></span>
+                </div>
+                
+                <div style="font-size:12px; color:var(--text-muted); margin-bottom:15px; display:flex; justify-content:space-between;"><span id="m-his">Never read</span><span id="m-rat-rer" style="color:var(--primary); font-weight:bold;"></span></div>
+                <div style="display:flex; gap:10px; margin-bottom: 15px; flex-wrap:wrap;"><button class="quick-action-btn" onclick="addChapter()">+1 Chapter</button><button class="quick-action-btn" onclick="addReread()">+1 Reread</button></div>
+
+                <div id="m-mus-container" style="display:none;"><div class="m-music"><span>🎵</span> <span id="m-mus"></span></div></div>
+                <div id="m-qte-container" style="display:none; margin-top:15px;"><label class="m-label" style="color:var(--primary);">💬 Unforgettable Quote</label><div class="m-quote" id="m-qte"></div></div>
+
+                <div id="m-syn-container"><label class="m-label">Synopsis</label><div class="m-text" id="m-syn"></div></div>
+                <div id="m-rev-container"><label class="m-label">Review</label><div class="m-text" id="m-rev" style="font-style:italic;"></div></div>
+                
+                <div id="m-spl-container" style="display:none; margin-top:15px; background:var(--bg-elevated); padding:10px; border-radius:8px; border:1px solid var(--border);">
+                    <label class="m-label" style="color:var(--danger); margin-top:0;">⚠️ Spoiler Area</label>
+                    <button id="btn-show-spl" class="btn-s" style="width:100%; margin-top:5px; border-color:var(--danger); color:var(--danger); background:transparent;" onclick="document.getElementById('m-spl-text').style.display='block'; this.style.display='none';">Reveal Notes</button>
+                    <div class="m-text" id="m-spl-text" style="display:none; color:#ffcccc; margin-top:10px;"></div>
+                </div>
+
+                <div id="m-tag-container"><label class="m-label">Tags</label><div id="m-tag" style="margin-top: 5px;"></div></div>
+                <div id="m-war-container"><label class="m-label" style="color:var(--danger);">Warnings</label><div id="m-war" style="margin-top: 5px;"></div></div>
+                
+                <div class="m-acts">
+                    <button class="btn-s" style="flex:100%; text-align:center; background:var(--primary-grad); border:none; padding:12px; font-size:14px;" onclick="window.open(activeFicLink, '_blank')">📖 Read Work</button>
+                    <button class="btn-s" style="flex:1;" onclick="editFic()">Edit Work</button>
+                    <button class="btn-s" style="flex:1; border-color:var(--danger); color:var(--danger); background:transparent;" onclick="deleteFic()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-autor" style="z-index: 2500;">
+        <div class="m-cont" style="padding: 25px; border-top: 4px solid var(--primary);">
+            <button onclick="document.getElementById('modal-autor').style.display='none'" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.8);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:10;border-radius:50%;width:35px;height:35px;">×</button>
+            
+            <h3 style="color:var(--primary); font-weight:900; margin-bottom: 2px; font-size:12px; text-transform:uppercase;">👤 Author Profile</h3>
+            <h2 id="ma-nome" style="color:#fff; font-size:24px; font-weight:900; margin-bottom: 20px;">Author Name</h2>
+
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <div style="flex:1; background:var(--bg-elevated); padding:15px 10px; border-radius:12px; text-align:center; border:1px solid var(--border);">
+                    <div style="font-size:24px; font-weight:900; color:#fff;" id="ma-count">0</div>
+                    <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; margin-top:2px;">Works in Library</div>
+                </div>
+                <div style="flex:1; background:var(--bg-elevated); padding:15px 10px; border-radius:12px; text-align:center; border:1px solid var(--border);">
+                    <div style="font-size:24px; font-weight:900; color:var(--warning);" id="ma-rat">0</div>
+                    <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; margin-top:2px;">Average Rating ⭐</div>
+                </div>
+            </div>
+
+            <h3 style="font-size:13px; color:var(--text-muted); margin-bottom:10px; text-transform:uppercase;">📚 Collection:</h3>
+            <div class="grid" id="ma-grid" style="grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px;"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-estatisticas-user" style="z-index: 3000;">
+        <div class="m-cont">
+            <button onclick="document.getElementById('modal-estatisticas-user').style.display='none'" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.8);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:10;border-radius:50%;width:35px;height:35px;">×</button>
+            <div class="m-body">
+                <div class="stats-user-header">
+                    <h2 class="stats-user-title">My Statistics</h2>
+                    <p style="font-size: 11px; color: var(--text-muted);">Everything about your literary multiverse.</p>
+                </div>
+                <div class="st-block">
+                    <div class="st-top-grid">
+                        <div class="st-top-item"><b id="stu-lidos">0</b><span>Read</span></div>
+                        <div class="st-top-item"><b id="stu-aval">0</b><span>Ratings</span></div>
+                        <div class="st-top-item"><b id="stu-res">0</b><span>Reviews</span></div>
+                    </div>
+                </div>
+                <div class="st-block" style="text-align: center;">
+                    <div class="st-block-title" style="justify-content: center;">Average Rating</div>
+                    <div class="st-avg-container"><div class="st-avg-number" id="stu-media">0.0</div><div class="st-avg-stars">⭐</div></div>
+                </div>
+                <div class="st-block">
+                    <div class="st-block-title">⏱️ Pace and Streak</div>
+                    <div class="st-list-item"><span class="st-list-name" style="color:var(--warning);">Current streak</span><span class="st-list-val" style="background: rgba(255,170,0,0.2); color: var(--warning);" id="stu-streak">0 days</span></div>
+                    <div class="st-list-item"><span class="st-list-name">Weekly pace</span><span class="st-list-val" id="stu-ritmo">0 chaps/week</span></div>
+                    <div style="margin-top: 15px; font-size: 10px; color: var(--text-muted); font-weight: bold; text-align: center;">HOW IS THE WEEK GOING (CHAPS READ)</div>
+                    <div class="st-week-chart" id="stu-week-chart"></div>
+                </div>
+                <div class="st-block">
+                    <div class="st-block-title">📚 Longest and Shortest Read (Words)</div>
+                    <div class="st-card-mini"><img src="" id="stu-maior-img"><div class="st-card-info"><span class="st-card-badge" style="background: var(--primary);">Longest Read</span><b id="stu-maior-tit">None</b><span id="stu-maior-val">0 words</span></div></div>
+                    <div class="st-card-mini"><img src="" id="stu-menor-img"><div class="st-card-info"><span class="st-card-badge" style="background: var(--text-muted);">Shortest Read</span><b id="stu-menor-tit">None</b><span id="stu-menor-val">0 words</span></div></div>
+                </div>
+                <div class="st-block">
+                    <div class="st-block-title">👑 Most and Least Popular (Your Ratings)</div>
+                    <div class="st-card-mini"><img src="" id="stu-maispop-img"><div class="st-card-info"><span class="st-card-badge" style="background: var(--warning); color: #000;">Most Popular</span><b id="stu-maispop-tit">None</b><span id="stu-maispop-val">0 ⭐</span></div></div>
+                    <div class="st-card-mini"><img src="" id="stu-menospop-img"><div class="st-card-info"><span class="st-card-badge" style="background: var(--danger); color: #fff;">Least Popular</span><b id="stu-menospop-tit">None</b><span id="stu-menospop-val">0 ⭐</span></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-decorar-pasta">
+        <div class="m-cont" style="padding: 25px;">
+            <h3 style="color:#fff; margin-bottom:15px; font-weight:900;">🎨 DECORATE FOLDER</h3>
+            
+            <label>Subtitle / Short Description</label>
+            <input type="text" id="inp-folder-desc" placeholder="Ex: Fics that made me cry" style="margin-bottom:15px;">
+
+            <label>Folder Icon / Emoji</label>
+            <input type="text" id="inp-folder-icon" placeholder="Ex: 📁, ✨, 🗡️" style="margin-bottom:15px; font-size: 20px; text-align: center;">
+            
+            <label style="text-align:center; color:var(--primary); font-size:12px;">🧪 Mix Ingredients (Colors)</label>
+            <p style="font-size:10px; color:var(--text-muted); text-align:center; margin-bottom:10px;">Choose Color 1 and Color 2. Choose "Gradient Background" below to mix them.</p>
+            <div class="color-mix-row">
+                <input type="color" id="inp-folder-color1" value="#d30000">
+                <span class="color-mix-plus">+</span>
+                <input type="color" id="inp-folder-color2" value="#590000">
+            </div>
+
+            <label>Custom Badge (Top Corner)</label>
+            <input type="text" id="inp-folder-badge" placeholder="Enter a short word. Ex: HOT, Favorite, 😭" style="margin-bottom: 15px;">
+
+            <label>Box Style</label>
+            <select id="inp-folder-style" style="margin-bottom: 15px;">
+                <option value="borda">Neon Border Only</option>
+                <option value="fundo">Soft Colored Background</option>
+                <option value="gradient">Full Gradient Background (Mixes the 2 colors)</option>
+                <option value="vidro">Glass Style (Transparent)</option>
+            </select>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                <div style="flex:1;">
+                    <label>Glow Effect?</label>
+                    <select id="inp-folder-glow"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div style="width: 10px;"></div>
+                <div style="flex:1;">
+                    <label>Background Texture</label>
+                    <select id="inp-folder-tex"><option value="none">Smooth</option><option value="dots">Dotted</option><option value="lines">Thin Stripes</option></select>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:25px;">
+                <button class="btn-s" style="flex:1; background:transparent;" onclick="document.getElementById('modal-decorar-pasta').style.display='none'">Cancel</button>
+                <button class="btn-primary" style="flex:1;" onclick="salvarDecoracaoPasta()">Save Magic</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-roleta"><div class="m-cont" style="text-align:center; padding:40px 20px;"><button onclick="fecharRoleta()" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.8);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:10;border-radius:50%;width:35px;height:35px;">×</button><h2 id="roleta-header-title" style="color:var(--primary); font-weight:900;">Roulette 🎲</h2><div style="height:220px; margin:20px auto; width:150px; position:relative;"><img id="roleta-cover" src="" style="width:100%; height:100%; object-fit:cover; border-radius:10px; box-shadow:0 0 20px var(--primary-glow);"></div><h3 id="roleta-title" style="color:#fff; font-size:16px; margin-bottom:5px;">Please wait...</h3><button id="btn-roleta-action" class="btn-primary" style="display:none; margin-top:25px; font-size:16px;">See Drawn Work!</button></div></div>
+    <div class="modal" id="modal-perfil"><div class="m-cont" style="padding: 25px;"><h3 style="color:#fff; margin-bottom:15px; font-weight:900;">EDIT PROFILE</h3><label>Name / Username</label><input type="text" id="inp-prof-name" placeholder="Ex: @reader" style="margin-bottom:15px;"><label>Profile Picture</label><input type="file" id="inp-prof-pic" accept="image/*"><div style="display:flex; gap:10px; margin-top:25px;"><button class="btn-s" style="flex:1; background:transparent;" onclick="document.getElementById('modal-perfil').style.display='none'">Cancel</button><button class="btn-primary" id="btn-save-prof" style="flex:1;" onclick="saveProfile()">Save</button></div></div></div>
+    <div class="modal" id="modal-badge"><div class="m-cont" style="text-align:center; padding:40px 20px;"><button onclick="document.getElementById('modal-badge').style.display='none'" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.8);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:10;border-radius:50%;width:35px;height:35px;">×</button><div id="mb-icon" style="font-size:70px; text-shadow: 0 0 20px var(--primary-glow); margin-bottom:10px;"></div><h2 id="mb-title" style="color:var(--primary); font-weight:900; margin-bottom:5px; text-transform:uppercase;"></h2><p id="mb-desc" style="color:var(--text-muted); font-size:14px; margin-bottom:20px;"></p><div style="background:var(--bg-base); border:1px solid var(--border); padding:10px; border-radius:8px; font-size:11px; color:#fff; display:inline-block;" id="mb-date">Not unlocked yet.</div></div></div>
+        <script>
+        // --- DATABASE (SECURE AND UNIQUE INDEXEDDB) ---
+        const idb = {
+            db: null,
+            init: function() { return new Promise((resolve, reject) => { let req = indexedDB.open('NymosDB_Elite_V2', 1); req.onupgradeneeded = e => { let _db = e.target.result; if(!_db.objectStoreNames.contains('store')) { _db.createObjectStore('store'); } }; req.onsuccess = e => { this.db = e.target.result; resolve(); }; req.onerror = e => reject(e); }); },
+            set: function(key, val) { return new Promise((resolve, reject) => { let tx = this.db.transaction('store', 'readwrite'); let req = tx.objectStore('store').put(val, key); req.onsuccess = () => resolve(); req.onerror = e => reject(e); }); },
+            get: function(key) { return new Promise((resolve, reject) => { let tx = this.db.transaction('store', 'readonly'); let req = tx.objectStore('store').get(key); req.onsuccess = e => resolve(e.target.result); req.onerror = e => reject(e); }); }
+        };
+
+        // --- GLOBAL VARIABLES ---
+        let db = []; let dailyLogs = {}; let userGoals = {}; 
+        let currentTab = 'inicio'; let activeFicId = null; let activeFicLink = '';
+        let currentFolderEditing = ''; 
+        const VIEW_MODES = ['list', 'classic', 'compact']; let currentViewMode = 'list'; let currentStatusTab = 'all'; let roletaInterval = null;
+
+        const THEMES = {
+            'duskwood': { p: '#d30000', grad: 'linear-gradient(135deg, #d30000, #590000)', g: 'rgba(211,0,0,0.3)', w: 'linear-gradient(135deg, #d30000, #590000)' },
+            'vampire': { p: '#ff003c', grad: 'linear-gradient(135deg, #8b0000, #ff003c)', g: 'rgba(255,0,60,0.3)', w: 'linear-gradient(135deg, #8b0000, #ff003c)' },
+            'cyberpunk': { p: '#00ffff', grad: 'linear-gradient(135deg, #ff00ff, #00ffff)', g: 'rgba(0,255,255,0.4)', w: 'linear-gradient(135deg, #ff00ff, #00ffff)' },
+            'twilight': { p: '#ff7eb3', grad: 'linear-gradient(135deg, #ff7eb3, #7a28cb)', g: 'rgba(122,40,203,0.4)', w: 'linear-gradient(135deg, #ff7eb3, #7a28cb)' },
+            'ocean': { p: '#00bcd4', grad: 'linear-gradient(135deg, #020024, #00d4ff)', g: 'rgba(0,212,255,0.3)', w: 'linear-gradient(135deg, #020024, #00d4ff)' },
+            'matcha': { p: '#86A789', grad: 'linear-gradient(135deg, #4F6F52, #86A789)', g: 'rgba(134,167,137,0.3)', w: 'linear-gradient(135deg, #4F6F52, #86A789)' },
+            'cherry': { p: '#ffb6c1', grad: 'linear-gradient(135deg, #ffb6c1, #ffdab9)', g: 'rgba(255,182,193,0.3)', w: 'linear-gradient(135deg, #ffb6c1, #ffdab9)' },
+            'abyss': { p: '#4b0082', grad: 'linear-gradient(135deg, #000000, #4b0082)', g: 'rgba(75,0,130,0.4)', w: 'linear-gradient(135deg, #000000, #4b0082)' },
+            'gold': { p: '#ffc107', grad: 'linear-gradient(135deg, #ffc107, #ff6f00)', g: 'rgba(255,193,7,0.3)', w: 'linear-gradient(135deg, #ffc107, #ff6f00)' },
+            'hades': { p: '#e53935', grad: 'linear-gradient(135deg, #212121, #e53935)', g: 'rgba(229,57,53,0.3)', w: 'linear-gradient(135deg, #212121, #e53935)' },
+            'nebula': { p: '#b57edc', grad: 'linear-gradient(135deg, #3f51b5, #e91e63)', g: 'rgba(233,30,99,0.3)', w: 'linear-gradient(135deg, #3f51b5, #e91e63)' },
+            'forest': { p: '#00fa9a', grad: 'linear-gradient(135deg, #006400, #00fa9a)', g: 'rgba(0,250,154,0.3)', w: 'linear-gradient(135deg, #006400, #00fa9a)' },
+            'coffee': { p: '#8d6e63', grad: 'linear-gradient(135deg, #3e2723, #d7ccc8)', g: 'rgba(141,110,99,0.3)', w: 'linear-gradient(135deg, #3e2723, #d7ccc8)' },
+            'arctic': { p: '#00e5ff', grad: 'linear-gradient(135deg, #b0bec5, #00e5ff)', g: 'rgba(0,229,255,0.3)', w: 'linear-gradient(135deg, #b0bec5, #00e5ff)' },
+            'sunset': { p: '#ff4500', grad: 'linear-gradient(135deg, #ff4500, #ff1493)', g: 'rgba(255,69,0,0.3)', w: 'linear-gradient(135deg, #ff4500, #ff1493)' },
+            'peach': { p: '#ff9a9e', grad: 'linear-gradient(135deg, #ff9a9e, #fecfef)', g: 'rgba(255,154,158,0.3)', w: 'linear-gradient(135deg, #ff9a9e, #fecfef)' },
+            'royal': { p: '#ffd700', grad: 'linear-gradient(135deg, #00008b, #ffd700)', g: 'rgba(255,215,0,0.3)', w: 'linear-gradient(135deg, #00008b, #ffd700)' },
+            'toxic': { p: '#39ff14', grad: 'linear-gradient(135deg, #1b5e20, #39ff14)', g: 'rgba(57,255,20,0.3)', w: 'linear-gradient(135deg, #1b5e20, #39ff14)' },
+            'napolitano': { p: '#ffb6c1', grad: 'linear-gradient(135deg, #3e2723, #ffb6c1, #fffacd)', g: 'rgba(255,182,193,0.3)', w: 'linear-gradient(135deg, #3e2723, #ffb6c1)' },
+            'baby': { p: '#f4c2c2', grad: 'linear-gradient(135deg, #b2fba5, #f4c2c2)', g: 'rgba(244,194,194,0.3)', w: 'linear-gradient(135deg, #b2fba5, #f4c2c2)' },
+            'starrynight': { p: '#f4d03f', grad: 'linear-gradient(135deg, #091f36, #2980b9, #f4d03f)', g: 'rgba(244,208,63,0.3)', w: 'linear-gradient(135deg, #091f36, #2980b9)' }
+        };
+
+        const BADGES = {
+            'coruja': { icon: '🦉', title: 'Owl', desc: 'Read late at night.', target: 1 },
+            'maratonista': { icon: '🏃', title: 'Marathoner', desc: 'Read 20 chapters in a single day.', target: 20 },
+            'fiel': { icon: '🔁', title: 'Loyal Reader', desc: 'Reread the same fanfic 3 times.', target: 3 },
+            'explorador': { icon: '🧭', title: 'Explorer', desc: 'Read works from 5 different tags/genres.', target: 5 },
+            'critico': { icon: '✍️', title: 'Critic', desc: 'Wrote 5 reviews.', target: 5 },
+            'exigente': { icon: '🧐', title: 'Demanding', desc: 'Rated a work less than 2.0.', target: 1 },
+            'cem': { icon: '💯', title: 'Collector', desc: 'Saved 100 works in the library.', target: 100 },
+            'devorador': { icon: '🐉', title: 'Devourer', desc: 'Devoured 1 Million words.', target: 1000000 },
+            'anual': { icon: '📅', title: 'Annual Goal', desc: 'Completed the goal of works.', target: 50 },
+            'secreto': { icon: '❓', title: 'Hidden Achievement', desc: 'Keep reading...', target: 1, secret: true }
+        };
+
+        const _ = id => document.getElementById(id);
+
+        function padronizarTexto(str) {
+            if (!str) return '';
+            return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        }
+
+        // --- TRADUTOR VISUAL DE STATUS ---
+        function translateStatus(s) {
+            if(!s) return '';
+            const map = {
+                'Lendo': 'Reading',
+                'Para Ler': 'Plan to Read',
+                'Concluído': 'Completed',
+                'Pausado': 'On Hold',
+                'Dropado': 'Dropped'
+            };
+            return map[s] || s;
+        }
+
+        window.onload = async () => {
+            try {
+                await idb.init();
+                let savedDb = await idb.get('db'); if(savedDb) db = savedDb;
+                let savedLogs = await idb.get('logs'); if(savedLogs) dailyLogs = savedLogs;
+                let savedGoals = await idb.get('goals'); if(savedGoals) userGoals = { ...userGoals, ...savedGoals };
+
+                if(!userGoals.capsPerDay) userGoals.capsPerDay = 5;
+                if(!userGoals.theme) userGoals.theme = 'duskwood';
+                if(!userGoals.unlockedBadges) userGoals.unlockedBadges = {};
+                if(!userGoals.folderStyles) userGoals.folderStyles = {};
+                if(userGoals.viewMode) currentViewMode = userGoals.viewMode;
+
+                buildThemesUI(); applyTheme(); populateChips(); updateProfileUI();
+                renderPastasTab(); applyViewModeUI(); renderGrids(); buildBadgesUI(); 
+                checkAchievements(); renderStats(); 
+            } catch(e) { alert("Error loading the application. Your fics are safe, but try reloading the page."); console.error(e); }
+        };
+
+        function buildThemesUI() {
+            let html = ''; for(let key in THEMES) { html += `<div class="theme-circle" id="theme-btn-${key}" style="background:${THEMES[key].grad};" onclick="setTheme('${key}')"></div>`; }
+            _('themes-container').innerHTML = html;
+        }
+
+        async function saveAllData() { 
+            await idb.set('db', db); 
+            await idb.set('logs', dailyLogs); 
+            await idb.set('goals', userGoals); 
+            
+            renderPastasTab(); updateProfileUI(); checkAchievements(); renderStats(); 
+            
+            if(currentFolderEditing !== '') {
+                let fics = db.filter(x => (x.fol||'').toLowerCase().includes(currentFolderEditing.toLowerCase()));
+                renderFicsArray(fics, _('grid-pasta-conteudo')); 
+            }
+        }
+
+        function setTheme(themeName) { userGoals.theme = themeName; applyTheme(); saveAllData(); }
+
+        function applyTheme() {
+            let t = THEMES[userGoals.theme] || THEMES['duskwood'];
+            document.documentElement.style.setProperty('--primary', t.p); document.documentElement.style.setProperty('--primary-grad', t.grad);
+            document.documentElement.style.setProperty('--primary-glow', t.g); document.documentElement.style.setProperty('--wrapped-grad', t.w);
+            document.querySelectorAll('.theme-circle').forEach(el => el.classList.remove('active')); if(_(`theme-btn-${userGoals.theme}`)) _(`theme-btn-${userGoals.theme}`).classList.add('active');
+        }
+
+        function getToday() { return new Date().toISOString().split('T')[0]; }
+
+        function calculateStreak() {
+            let streak = 0; let todayDate = new Date();
+            for(let i=0; i < 3000; i++) {
+                let d = new Date(todayDate); d.setDate(d.getDate() - i); let ds = d.toISOString().split('T')[0];
+                if (dailyLogs[ds] && dailyLogs[ds].caps > 0) { streak++; } else if (i > 0) { break; }
+            }
+            return streak;
+        }
+
+        function renderStats() {
+            let totalWords = 0; let concluidas = 0;
+            db.forEach(x => {
+                let w = parseInt(x.wds); if (!isNaN(w)) totalWords += w;
+                let s = padronizarTexto(x.sta); if (s.includes('conclui') || s.includes('lido')) concluidas++;
+            });
+            _('s-tot').innerText = db.length; _('s-con').innerText = concluidas;
+            _('s-wds').innerText = totalWords > 1000000 ? (totalWords/1000000).toFixed(1) + 'M' : totalWords.toLocaleString('en-US');
+            _('s-streak').innerText = calculateStreak();
+
+            let today = getToday(); let capsToday = dailyLogs[today] ? dailyLogs[today].caps : 0;
+            let meta = parseInt(userGoals.capsPerDay) || 5; 
+            let pct = Math.min((capsToday / meta) * 100, 100);
+            _('goal-bar').style.width = pct + '%'; _('goal-text').innerText = `${capsToday}/${meta} read`;
+            _('goal-msg').innerText = capsToday >= meta ? "Goal Reached! 🎉" : (capsToday === 0 ? "Behind schedule 👀" : "Almost there!");
+        }
+
+        function switchView(id) { 
+            currentTab = id; 
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); 
+            _('tab-'+id).classList.add('active'); _('view-'+id).classList.add('active'); 
+            
+            if(id === 'perfil') updateProfileUI(); 
+            else if(id === 'rankings') renderRankings();
+            else if(id === 'pastas') renderPastasTab(); 
+            else if(id === 'estatisticas') renderStats(); 
+            else renderGrids(); 
+        }
+
+        function cycleViewMode() { let idx = VIEW_MODES.indexOf(currentViewMode); currentViewMode = VIEW_MODES[(idx + 1) % VIEW_MODES.length]; userGoals.viewMode = currentViewMode; saveAllData(); applyViewModeUI(); }
+        function applyViewModeUI() { let btn = _('btn-view-toggle'); let cont = _('grid-all'); cont.className = 'grid'; if(currentViewMode === 'list') { btn.innerText = '📄'; cont.classList.add('list-mode'); } else if(currentViewMode === 'classic') { btn.innerText = '🔲'; } else if(currentViewMode === 'compact') { btn.innerText = '📱'; cont.classList.add('compact-mode'); } renderGrids(); }
+        
+        function setStatusTab(status, el) { currentStatusTab = status; document.querySelectorAll('.status-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderGrids(); }
+        function toggleAdvFilters() { let b = _('adv-filt-box'); b.style.display = b.style.display === 'grid' ? 'none' : 'grid'; }
+
+        function renderGrids() {
+            let b = _('f-busca') ? padronizarTexto(_('f-busca').value) : ''; 
+            let sF = _('f-fav') ? _('f-fav').value : 'all'; let sS = currentStatusTab; 
+            let sT = _('f-tag-filt') ? padronizarTexto(_('f-tag-filt').value) : ''; let sO = _('f-ordem') ? _('f-ordem').value : 'rec';
+            let cont = _('grid-all'); if(!cont) return;
+            
+            let arr = db.filter(x => {
+                let xSta = padronizarTexto(x.sta); let checkStatus = true;
+                if (sS !== 'all') {
+                    if (sS === 'concluído' && !xSta.includes('conclui')) checkStatus = false;
+                    else if (sS === 'lendo' && xSta !== 'lendo') checkStatus = false;
+                    else if (sS === 'para ler' && !xSta.includes('para ler')) checkStatus = false;
+                    else if (sS === 'pausado' && !xSta.includes('pausa')) checkStatus = false;
+                    else if (sS === 'dropado' && !xSta.includes('drop')) checkStatus = false;
+                }
+                let checkFav = (sF === 'all' || x.fav == sF);
+                let checkTag = (sT === '' || padronizarTexto(x.tag).includes(sT));
+                let checkBusca = (!b || padronizarTexto(x.tit).includes(b) || padronizarTexto(x.aut).includes(b));
+                return checkStatus && checkFav && checkTag && checkBusca;
+            });
+            
+            if (sO === 'az') { arr.sort((a, b) => (a.tit || '').localeCompare(b.tit || '')); } 
+            else if (sO === 'za') { arr.sort((a, b) => (b.tit || '').localeCompare(a.tit || '')); } 
+            else { arr.sort((a, b) => b.id - a.id); }
+
+            renderFicsArray(arr, cont);
+        }
+
+        function renderFicsArray(arr, container) { 
+            if(arr.length === 0) { container.innerHTML = '<p style="text-align:center; color:var(--text-muted); width:100%; margin-top:20px;">Nothing found.</p>'; return; }
+            let html = ''; arr.forEach(x => { 
+                let badge = x.sta ? `<div class="card-badge">${translateStatus(x.sta)}</div>` : ''; 
+                let fav = x.fav=='1' ? `<div class="card-fav">⭐</div>` : '';
+                let capFormat = x.cap ? x.cap.split('/')[0] : ''; let capBadge = capFormat ? `<div class="card-cap-badge">${capFormat} Chap(s)</div>` : '';
+                let prog = ''; if(padronizarTexto(x.sta) === 'lendo' && x.cap) { let p=x.cap.split('/'); if(p.length==2) { let c=parseInt(p[0]), t=parseInt(p[1]); if(c>=0&&t>0) prog=`<div class="card-prog-bg"><div class="card-prog-fill" style="width:${Math.min((c/t)*100,100)}%"></div></div>`; } }
+                html += `<div class="card" onclick="openModal('${x.id}')"><div class="card-img-wrapper"><img src="${x.cov||'https://via.placeholder.com/130/121212/d30000'}">${prog}${fav}${badge}${capBadge}</div><div class="card-info"><div class="card-title">${x.tit||'No Title'}</div><div class="card-author">${x.aut||'Unk'}</div></div></div>`; 
+            }); 
+            container.innerHTML = html; 
+        }
+
+        function saveFic(e) {
+            e.preventDefault(); 
+            let tit = _('inp-tit').value.trim(); let editId = _('edit-id').value; let file = _('inp-cov').files[0];
+            let btn = _('btn-save'); btn.innerText = "Processing..."; btn.disabled = true;
+
+            const processSave = async (b64) => {
+                try {
+                    let fic = {
+                        id: editId ? String(editId) : String(Date.now()), tit: tit, aut: _('inp-aut').value, sta: _('inp-sta').value, cap: _('inp-cap').value,
+                        wds: parseInt(_('inp-wds').value)||0, rat: parseFloat(_('inp-rat').value)||0, rer: parseInt(_('inp-rer').value)||0,
+                        fol: _('inp-fol').value, fav: _('inp-fav').value, lnk: _('inp-lnk').value, tag: _('inp-tag').value, war: _('inp-war').value, 
+                        syn: _('inp-syn').value, rev: _('inp-rev').value, spl: _('inp-spl').value, 
+                        mus: _('inp-music').value, qte: _('inp-quote').value, upd: editId ? (db.find(x=>x.id==editId).upd||'') : '', cov: b64
+                    };
+                    if(editId) db = db.filter(x => x.id != editId); db.unshift(fic); 
+                    await saveAllData(); 
+                    _('ficForm').reset(); _('edit-id').value = ''; btn.innerText = "Save to Nymos"; btn.disabled = false;
+                    alert("Work saved!"); switchView('biblioteca');
+                } catch(error) { alert("Error saving."); btn.innerText = "Save to Nymos"; btn.disabled = false; }
+            };
+
+            if(file) {
+                let r = new FileReader(); 
+                r.onload = (ev) => {
+                    let img = new Image(); 
+                    img.onload = () => { let cv = document.createElement('canvas'), cx = cv.getContext('2d'); let w = img.width, h = img.height; if(w > 400) { h *= (400/w); w = 400; } cv.width=w; cv.height=h; cx.drawImage(img,0,0,w,h); processSave(cv.toDataURL('image/jpeg', 0.8)); }; 
+                    img.src = ev.target.result;
+                }; r.readAsDataURL(file);
+            } else { let oldCov = editId ? db.find(x=>x.id==editId).cov : ''; if(!oldCov && !editId) { alert('Cover is mandatory!'); btn.innerText = "Save"; btn.disabled = false; return; } processSave(oldCov); }
+        }
+
+        function openModal(id) {
+            activeFicId = id; let f = db.find(x => x.id == id); if(!f) return;
+            activeFicLink = f.lnk || '';
+            _('m-cov').src = f.cov || ''; _('m-tit').innerText = f.tit; _('m-aut').innerText = f.aut;
+            _('m-sta').innerText = translateStatus(f.sta); _('m-cap').innerText = f.cap ? `| Chaps: ${f.cap}` : ''; _('m-wds').innerText = f.wds ? `| ${f.wds} words.` : '';
+            _('m-fav').innerText = f.fav == '1' ? '⭐ Favorite' : '';
+            _('m-fol').innerText = f.fol ? `📁 ${f.fol}` : '';
+            
+            _('m-rat-rer').innerText = (parseFloat(f.rat) > 0 ? `${parseFloat(f.rat).toFixed(1)} ⭐` : "No rating") + ` | ${f.rer||0} Rereads`;
+
+            if(f.mus && f.mus.trim() !== '') { _('m-mus-container').style.display = 'block'; if(f.mus.startsWith('http')) { _('m-mus').innerHTML = `<a href="${f.mus}" target="_blank">🔗 Listen to Music</a>`; } else { _('m-mus').innerText = f.mus; } } else { _('m-mus-container').style.display = 'none'; }
+            if(f.qte && f.qte.trim() !== '') { _('m-qte-container').style.display = 'block'; _('m-qte').innerText = f.qte; } else { _('m-qte-container').style.display = 'none'; }
+            if(f.syn && f.syn.trim() !== '') { _('m-syn-container').style.display = 'block'; _('m-syn').innerText = f.syn; } else { _('m-syn-container').style.display = 'none'; }
+            if(f.rev && f.rev.trim() !== '') { _('m-rev-container').style.display = 'block'; _('m-rev').innerText = f.rev; } else { _('m-rev-container').style.display = 'none'; }
+            if(f.tag && f.tag.trim() !== '') { _('m-tag-container').style.display = 'block'; _('m-tag').innerHTML = f.tag.split(',').map(t=>`<span class="tag-v">${t.trim()}</span>`).join(''); } else { _('m-tag-container').style.display = 'none'; }
+            if(f.war && f.war.trim() !== '') { _('m-war-container').style.display = 'block'; _('m-war').innerHTML = f.war.split(',').map(t=>`<span class="tag-v" style="color:var(--danger); border-color:var(--danger);">${t.trim()}</span>`).join(''); } else { _('m-war-container').style.display = 'none'; }
+            if(f.spl && f.spl.trim() !== '') { _('m-spl-container').style.display = 'block'; _('m-spl-text').innerText = f.spl; _('m-spl-text').style.display = 'none'; _('btn-show-spl').style.display = 'block'; } else { _('m-spl-container').style.display = 'none'; }
+            
+            _('modal-obra').style.display = 'flex';
+        }
+
+        // ==========================================
+        // AUTHOR PROFILE
+        // ==========================================
+        function abrirModalAutor() {
+            let autorClicado = _('m-aut').innerText;
+            if(!autorClicado) return;
+
+            // Gets all fics by this author
+            let ficsDoAutor = db.filter(x => padronizarTexto(x.aut) === padronizarTexto(autorClicado));
+            if(ficsDoAutor.length === 0) return;
+
+            // Calculates the average rating
+            let notas = ficsDoAutor.map(x => parseFloat(x.rat)).filter(x => !isNaN(x) && x > 0);
+            let media = notas.length > 0 ? (notas.reduce((a,b)=>a+b,0) / notas.length).toFixed(1) : "0.0";
+
+            // Fills the smaller panel
+            _('ma-nome').innerText = ficsDoAutor[0].aut; // Uses correct author name formatting
+            _('ma-count').innerText = ficsDoAutor.length;
+            _('ma-rat').innerText = media;
+
+            // Renders the covers on the modal grid
+            let htmlCapas = ficsDoAutor.map(x => `
+                <div class="card" onclick="document.getElementById('modal-autor').style.display='none'; openModal('${x.id}')">
+                    <img src="${x.cov || 'https://via.placeholder.com/130/121212/d30000'}" style="width:100%; height:130px; object-fit:cover;">
+                    <div class="card-title" style="padding:5px;">${x.tit}</div>
+                </div>
+            `).join('');
+            
+            _('ma-grid').innerHTML = htmlCapas;
+
+            // Closes current work and opens author profile
+            _('modal-obra').style.display = 'none';
+            _('modal-autor').style.display = 'flex';
+        }
+
+        function editFic() {
+            const f = db.find(x => x.id === activeFicId);
+            _('edit-id').value = f.id;
+            _('inp-tit').value = f.tit; _('inp-aut').value = f.aut; _('inp-sta').value = f.sta;
+            _('inp-cap').value = f.cap || ''; _('inp-rat').value = f.rat || ''; _('inp-wds').value = f.wds || '';
+            _('inp-rer').value = f.rer || ''; _('inp-fol').value = f.fol || ''; _('inp-lnk').value = f.lnk || '';
+            _('inp-tag').value = f.tag || ''; _('inp-war').value = f.war || ''; _('inp-syn').value = f.syn || '';
+            _('inp-rev').value = f.rev || ''; _('inp-quote').value = f.qte || ''; _('inp-music').value = f.mus || '';
+            _('inp-spl').value = f.spl || ''; _('inp-fav').value = f.fav || '0';
+            _('modal-obra').style.display = 'none';
+            switchView('inicio');
+        }
+
+        function deleteFic() {
+            if(confirm("Do you want to delete this work forever?")) {
+                db = db.filter(f => f.id !== activeFicId);
+                saveAllData(); 
+                _('modal-obra').style.display = 'none';
+                if(currentTab === 'pastas') renderPastasTab(); else switchView('biblioteca');
+            }
+        }
+
+        // ==========================================
+        // FOLDER DECORATION 
+        // ==========================================
+        function abrirDecoracaoPasta() {
+            let nome = currentFolderEditing;
+            let style = (userGoals.folderStyles && userGoals.folderStyles[nome]) ? userGoals.folderStyles[nome] : { color1: '#d30000', color2: '#590000', icon: '📁', type: 'borda', glow: '0', tex: 'none', badge: '', desc: '' };
+            
+            _('inp-folder-desc').value = style.desc || '';
+            _('inp-folder-icon').value = style.icon !== '📁' ? style.icon : '';
+            _('inp-folder-color1').value = style.color1 || '#d30000';
+            _('inp-folder-color2').value = style.color2 || '#590000';
+            _('inp-folder-style').value = style.type || 'borda';
+            _('inp-folder-glow').value = style.glow || '0';
+            _('inp-folder-tex').value = style.tex || 'none';
+            _('inp-folder-badge').value = style.badge || '';
+            
+            _('modal-decorar-pasta').style.display = 'flex';
+        }
+
+        function salvarDecoracaoPasta() {
+            if(!userGoals.folderStyles) userGoals.folderStyles = {};
+            
+            let conf = {
+                desc: _('inp-folder-desc').value.trim(),
+                icon: _('inp-folder-icon').value.trim() || '📁',
+                color1: _('inp-folder-color1').value,
+                color2: _('inp-folder-color2').value,
+                type: _('inp-folder-style').value,
+                glow: _('inp-folder-glow').value,
+                tex: _('inp-folder-tex').value,
+                badge: _('inp-folder-badge').value.trim()
+            };
+            
+            userGoals.folderStyles[currentFolderEditing] = conf; 
+            saveAllData(); 
+            _('modal-decorar-pasta').style.display = 'none';
+            abrirPasta(currentFolderEditing);
+        }
+
+        function abrirPasta(nome) { 
+            _('grid-pastas').style.display = 'none'; _('pasta-aberta').style.display = 'block'; _('titulo-pasta').innerText = nome; 
+            currentFolderEditing = nome;
+
+            let style = (userGoals.folderStyles && userGoals.folderStyles[nome]) ? userGoals.folderStyles[nome] : { color1: 'var(--border)', color2: 'var(--bg-surface)', icon: '📁', type:'borda', glow:'0', tex:'none', desc:'' };
+            
+            _('desc-pasta').innerText = style.desc || '';
+            _('pasta-icon-disp').innerText = style.icon || '📁';
+            _('pasta-icon-disp').style.textShadow = style.glow === '1' ? `0px 0px 15px ${style.color1}` : 'none';
+            
+            let pAb = _('pasta-aberta');
+            if(style.type === 'vidro') { pAb.style.background = `rgba(30,30,30,0.9)`; pAb.style.borderColor = style.color1; }
+            else if(style.type === 'fundo') { pAb.style.background = `linear-gradient(135deg, ${style.color1}44, var(--bg-surface))`; pAb.style.borderColor = style.color1; }
+            else if(style.type === 'gradient') { pAb.style.background = `linear-gradient(135deg, ${style.color1}, ${style.color2})`; pAb.style.borderColor = 'transparent'; }
+            else { pAb.style.background = 'var(--bg-surface)'; pAb.style.borderColor = style.color1; }
+            
+            pAb.style.boxShadow = style.glow === '1' ? `0 0 15px ${style.color1}44` : 'none';
+
+            let fics = db.filter(x => (x.fol||'').toLowerCase().includes(nome.toLowerCase()));
+            let cont = _('grid-pasta-conteudo');
+            
+            let html = '';
+            fics.forEach((x, idx) => {
+                let badge = x.sta ? `<div class="card-badge">${translateStatus(x.sta)}</div>` : '';
+                let delay = idx * 0.05;
+                html += `<div class="card anim-slide-up" style="animation-delay: ${delay}s" onclick="openModal('${x.id}')"><div class="card-img-wrapper"><img src="${x.cov||'https://via.placeholder.com/130/121212/d30000'}">${badge}</div><div class="card-info"><div class="card-title">${x.tit||'No Title'}</div></div></div>`;
+            });
+            cont.innerHTML = html; 
+        } 
+        
+        function fecharPasta() { _('grid-pastas').style.display = 'grid'; _('pasta-aberta').style.display = 'none'; _('pasta-aberta').style.boxShadow = 'none'; currentFolderEditing = ''; renderPastasTab(); }
+        
+        function renderPastasTab() { 
+            let folders = new Set(); db.forEach(x => { if(x.fol) x.fol.split(',').forEach(f => { if(f.trim()) folders.add(f.trim()); }) }); 
+            let cont = _('grid-pastas'); if(!cont) return; 
+            if(folders.size === 0) { cont.innerHTML = '<p style="text-align:center; color:var(--text-muted); grid-column: 1 / -1;">Add a folder name to your fics to create it.</p>'; return; } 
+            
+            let html = ''; 
+            folders.forEach(f => { 
+                let ficsPasta = db.filter(x => (x.fol||'').toLowerCase().includes(f.toLowerCase()));
+                let count = ficsPasta.length;
+                let concluidas = ficsPasta.filter(x => padronizarTexto(x.sta).includes('conclui')).length;
+                let pct = count > 0 ? (concluidas / count) * 100 : 0;
+
+                let style = (userGoals.folderStyles && userGoals.folderStyles[f]) ? userGoals.folderStyles[f] : { color1: 'var(--border)', color2: 'var(--bg-surface)', icon: '📁', type:'borda', glow: '0', tex: 'none', badge: '', desc: '' };
+                
+                let bgDeco = '';
+                if(style.type === 'vidro') { bgDeco = `background: rgba(30,30,30,0.9); border-color: ${style.color1};`; }
+                else if(style.type === 'fundo') { bgDeco = `background: linear-gradient(135deg, ${style.color1}44, var(--bg-surface)); border-color: ${style.color1};`; }
+                else if(style.type === 'gradient') { bgDeco = `background: linear-gradient(135deg, ${style.color1}, ${style.color2}); border-color: transparent;`; }
+                else { bgDeco = `border-color: ${style.color1}; background: var(--bg-surface);`; }
+                
+                if(style.glow === '1') { bgDeco += `box-shadow: 0 0 15px ${style.color1}66;`; }
+
+                let badgeHtml = style.badge ? `<div class="folder-badge">${style.badge}</div>` : '';
+                let descHtml = style.desc ? `<div class="folder-desc">${style.desc}</div>` : '';
+                let texDiv = style.tex !== 'none' ? `<div class="folder-texture txt-${style.tex}"></div>` : '';
+
+                html += `<div class="folder-card-big" style="${bgDeco}" onclick="abrirPasta('${f}')">
+                    ${texDiv}
+                    ${badgeHtml}
+                    <div class="folder-icon" style="text-shadow: 0 0 10px ${style.color1}">${style.icon || '📁'}</div>
+                    <div class="folder-name">${f}</div>
+                    ${descHtml}
+                    <div class="folder-prog-wrap">
+                        <div class="folder-prog-bar" style="width: ${pct}%; background: ${style.type==='gradient' ? '#fff' : style.color1}; box-shadow: 0 0 5px ${style.type==='gradient' ? '#fff' : style.color1};"></div>
+                    </div>
+                    <div class="folder-prog-text">✅ ${concluidas}/${count}</div>
+                </div>`; 
+            }); cont.innerHTML = html; 
+        }
+
+        // ==========================================
+        // ADVANCED STATISTICS 
+        // ==========================================
+        function openUserStats() {
+            try {
+                let lidos = 0; let avaliacoes = []; let resenhas = 0;
+                db.forEach(x => {
+                    if (padronizarTexto(x.sta).includes('conclui') || padronizarTexto(x.sta).includes('lido')) lidos++;
+                    let r = parseFloat(x.rat); if (!isNaN(r) && r > 0) avaliacoes.push({ rat: r, tit: x.tit, cov: x.cov });
+                    if (x.rev && x.rev.trim() !== '') resenhas++;
+                });
+
+                if(_('stu-lidos')) _('stu-lidos').innerText = lidos; 
+                if(_('stu-aval')) _('stu-aval').innerText = avaliacoes.length; 
+                if(_('stu-res')) _('stu-res').innerText = resenhas;
+                
+                let avg = avaliacoes.length > 0 ? (avaliacoes.reduce((a,b) => a + b.rat, 0) / avaliacoes.length).toFixed(1) : "0.0";
+                if(_('stu-media')) _('stu-media').innerText = avg;
+
+                if(_('stu-streak')) _('stu-streak').innerText = calculateStreak() + " days";
+                
+                // Weekly Chart
+                let capsThisWeek = 0; let weekHtml = ''; let todayDate = new Date(); const dayNames = ['S','M','T','W','T','F','S'];
+                for(let i=6; i>=0; i--) {
+                    let d = new Date(todayDate); d.setDate(d.getDate() - i); let dStr = d.toISOString().split('T')[0];
+                    let dayCaps = (dailyLogs[dStr] && dailyLogs[dStr].caps) ? dailyLogs[dStr].caps : 0;
+                    capsThisWeek += dayCaps; let hPct = Math.min((dayCaps / 10) * 100, 100); if(hPct < 10 && dayCaps > 0) hPct = 15;
+                    weekHtml += `<div class="st-bar-col"><div style="font-size: 8px; color: #fff;">${dayCaps > 0 ? dayCaps : ''}</div><div class="st-bar-fill" style="height: ${dayCaps > 0 ? hPct : 5}%; opacity: ${dayCaps > 0 ? 1 : 0.2}"></div><div class="st-bar-day" style="${i === 0 ? 'color:var(--primary);' : ''}">${dayNames[d.getDay()]}</div></div>`;
+                }
+                if(_('stu-ritmo')) _('stu-ritmo').innerText = capsThisWeek + " chaps (last 7 days)"; 
+                if(_('stu-week-chart')) _('stu-week-chart').innerHTML = weekHtml;
+
+                // Longest and Shortest Read
+                let wdsArray = db.filter(x => { let w = parseInt(x.wds); return !isNaN(w) && w > 0; }).map(x => ({tit: x.tit, wds: parseInt(x.wds), cov: x.cov}));
+                if(wdsArray.length > 0) {
+                    wdsArray.sort((a,b) => a.wds - b.wds);
+                    if(_('stu-menor-tit')) _('stu-menor-tit').innerText = wdsArray[0].tit; 
+                    if(_('stu-menor-val')) _('stu-menor-val').innerText = `${wdsArray[0].wds.toLocaleString('en-US')} words`; 
+                    if(_('stu-menor-img')) _('stu-menor-img').src = wdsArray[0].cov || '';
+                    if(_('stu-maior-tit')) _('stu-maior-tit').innerText = wdsArray[wdsArray.length - 1].tit; 
+                    if(_('stu-maior-val')) _('stu-maior-val').innerText = `${wdsArray[wdsArray.length - 1].wds.toLocaleString('en-US')} words`; 
+                    if(_('stu-maior-img')) _('stu-maior-img').src = wdsArray[wdsArray.length - 1].cov || '';
+                } else { 
+                    if(_('stu-menor-tit')) _('stu-menor-tit').innerText = "-"; 
+                    if(_('stu-menor-val')) _('stu-menor-val').innerText = "0 words"; 
+                    if(_('stu-menor-img')) _('stu-menor-img').src = ""; 
+                    if(_('stu-maior-tit')) _('stu-maior-tit').innerText = "-"; 
+                    if(_('stu-maior-val')) _('stu-maior-val').innerText = "0 words"; 
+                    if(_('stu-maior-img')) _('stu-maior-img').src = ""; 
+                }
+
+                // Most/Least Pop
+                if(avaliacoes.length > 0) {
+                    avaliacoes.sort((a,b) => a.rat - b.rat);
+                    if(_('stu-menospop-tit')) _('stu-menospop-tit').innerText = avaliacoes[0].tit; 
+                    if(_('stu-menospop-val')) _('stu-menospop-val').innerText = `${avaliacoes[0].rat.toFixed(1)} ⭐`; 
+                    if(_('stu-menospop-img')) _('stu-menospop-img').src = avaliacoes[0].cov || '';
+                    if(_('stu-maispop-tit')) _('stu-maispop-tit').innerText = avaliacoes[avaliacoes.length - 1].tit; 
+                    if(_('stu-maispop-val')) _('stu-maispop-val').innerText = `${avaliacoes[avaliacoes.length - 1].rat.toFixed(1)} ⭐`; 
+                    if(_('stu-maispop-img')) _('stu-maispop-img').src = avaliacoes[avaliacoes.length - 1].cov || '';
+                }
+
+                // Genres
+                let tagsCount = {}; db.forEach(x => { if(x.tag) x.tag.split(',').forEach(t => { let trimT = t.trim(); if(trimT) tagsCount[trimT] = (tagsCount[trimT] || 0) + 1; }); });
+                let topTags = Object.keys(tagsCount).sort((a,b) => tagsCount[b] - tagsCount[a]).slice(0, 3);
+                
+                let genList = _('stu-generos-list');
+                if(genList) {
+                    genList.innerHTML = topTags.length > 0 ? topTags.map((t, index) => `<div class="st-list-item"><span class="st-list-name">${['🥇','🥈','🥉'][index]||'•'} ${t}</span><span class="st-list-val" style="background:var(--bg-base); color:var(--text-muted);">${tagsCount[t]} works</span></div>`).join('') : '<div style="font-size:12px; color:var(--text-muted);">Add Tags to see.</div>';
+                }
+                
+                let modalEst = _('modal-estatisticas-user');
+                if(modalEst) {
+                    modalEst.style.display = 'flex';
+                }
+            } catch (err) {
+                console.error("Erro estatísticas:", err);
+            }
+        }
+
+        // ==========================================
+        // RANKINGS
+        // ==========================================
+        function renderRankings() {
+            let rTop = _('rank-top'); let rRer = _('rank-rer'); let rWorst = _('rank-worst');
+            if(!rTop) return;
+
+            let comNota = db.filter(x => parseFloat(x.rat) > 0);
+            let topMelhores = [...comNota].sort((a,b) => parseFloat(b.rat) - parseFloat(a.rat)).slice(0, 10);
+            let topPiores = [...comNota].sort((a,b) => parseFloat(a.rat) - parseFloat(b.rat)).slice(0, 10);
+            let topRer = db.filter(x => parseInt(x.rer) > 0).sort((a,b) => parseInt(b.rer) - parseInt(a.rer)).slice(0, 10);
+
+            const buildHtml = (arr, keyVal, sulfix) => {
+                if(arr.length === 0) return '<p style="color:var(--text-muted); font-size: 13px;">Not enough data yet.</p>';
+                return arr.map((x, i) => `
+                <div class="st-card-mini" style="margin-bottom: 10px; cursor:pointer; background:var(--bg-elevated);" onclick="openModal('${x.id}')">
+                    <div style="font-size:20px; font-weight:900; color:var(--text-muted); width:25px; text-align:center;">${i+1}</div>
+                    <img src="${x.cov||''}">
+                    <div class="st-card-info">
+                        <b style="color:#fff; font-size:14px;">${x.tit}</b><br>
+                        <span style="color:var(--primary); font-weight:900; font-size:12px;">${parseFloat(x[keyVal]).toFixed(1).replace('.0','')} ${sulfix}</span>
+                    </div>
+                </div>`).join('');
+            };
+
+            rTop.innerHTML = buildHtml(topMelhores, 'rat', '⭐');
+            if(rWorst) rWorst.innerHTML = buildHtml(topPiores, 'rat', '⭐');
+            rRer.innerHTML = buildHtml(topRer, 'rer', 'rereads');
+        }
+
+        // ==========================================
+        // OTHER RESTORED FUNCTIONS AND SYSTEMS
+        // ==========================================
+        function logActivity(type, amount, ficId) { let today = getToday(); if(!dailyLogs[today]) dailyLogs[today] = { caps: 0, time: 0 }; if(type === 'cap') dailyLogs[today].caps += amount; if(new Date().getHours() <= 5) userGoals.nightOwl = true; saveAllData(); }
+        function openProfileEdit() { _('inp-prof-name').value = userGoals.profileName || '@reader_investigator'; _('modal-perfil').style.display = 'flex'; }
+        function saveProfile() { userGoals.profileName = _('inp-prof-name').value.trim(); let file = _('inp-prof-pic').files[0]; if(file) { let r = new FileReader(); r.onload = (ev) => { let img = new Image(); img.onload = () => { let cv = document.createElement('canvas'), cx = cv.getContext('2d'); cv.width = 300; cv.height = 300; let minS = Math.min(img.width, img.height); cx.drawImage(img, (img.width-minS)/2, (img.height-minS)/2, minS, minS, 0, 0, 300, 300); userGoals.profileAvatar = cv.toDataURL('image/jpeg', 0.8); updateProfileUI(); _('modal-perfil').style.display = 'none'; saveAllData(); }; img.src = ev.target.result; }; r.readAsDataURL(file); } else { updateProfileUI(); _('modal-perfil').style.display = 'none'; saveAllData(); } }
+        function updateProfileUI() { if(_('prof-name-disp')) _('prof-name-disp').innerText = userGoals.profileName || '@reader_investigator'; if(userGoals.profileAvatar && _('prof-avatar-disp')) _('prof-avatar-disp').innerHTML = `<img src="${userGoals.profileAvatar}" style="width:100%; height:100%; object-fit:cover;">`; }
+        function populateChips() { let tags = "Romance, Fantasy, Sci-Fi, Comedy, Drama, Mystery, Horror, Action, BL, GL, Straight, Slow Burn, Enemies to Lovers, Friends to Lovers, Fake Dating, Found Family, Angst, Fluff, Smut, Dark Romance, Mafia, Omegaverse, Isekai, Cliche, Time Travel, Hurt/Comfort, Soulmates, One-Shot"; let warnings = "Violence, Blood, Death, Torture, Toxic Relationship, Manipulation, Triggers, NSFW, Gore, Abuse"; _('c-tag').innerHTML = tags.split(', ').map(t => `<span class="chip" onclick="addText('inp-tag', '${t}')">${t}</span>`).join(''); _('c-war').innerHTML = warnings.split(', ').map(t => `<span class="chip" onclick="addText('inp-war', '${t}')">${t}</span>`).join(''); }
+        function addText(i, t) { let inp = _(i); let val = inp.value.trim(); inp.value = val === '' ? t : (val.endsWith(',') ? val+' '+t : val+', '+t); }
+        
+        function buildBadgesUI() { let html = ''; for(let key in BADGES) { let b = BADGES[key]; let icon = b.secret ? '❓' : b.icon; let title = b.secret ? 'Hidden' : b.title; let desc = b.secret ? '???' : b.desc; html += `<div class="badge locked" id="badge-card-${key}" onclick="openBadgeDetails('${key}')"><div class="badge-icon">${icon}</div><div class="badge-title">${title}</div></div>`; } _('badges-container').innerHTML = html; }
+        
+        function checkAchievements() { 
+            let totalWords = 0; let totalRev = 0; let maxRer = 0; let hasLowRating = 0; let tagsSet = new Set();
+            db.forEach(x => { 
+                let w = parseInt(x.wds); if(!isNaN(w)) totalWords += w; 
+                if(x.rev && x.rev.trim().length > 5) totalRev++; 
+                if(x.rer > maxRer) maxRer = x.rer; 
+                if(parseFloat(x.rat) > 0 && parseFloat(x.rat) <= 2.0) hasLowRating = 1;
+                if(x.tag) x.tag.split(',').forEach(t => { if(t.trim()) tagsSet.add(t.trim()); });
+            }); 
+            let concls = db.filter(x => padronizarTexto(x.sta).includes('conclui')).length; 
+            let maxCapsDay = 0; for(let d in dailyLogs) { if(dailyLogs[d].caps > maxCapsDay) maxCapsDay = dailyLogs[d].caps; }
+
+            let progresses = { 'coruja': userGoals.nightOwl ? 1 : 0, 'maratonista': maxCapsDay, 'fiel': maxRer, 'explorador': tagsSet.size, 'devorador': totalWords, 'cem': db.length, 'critico': totalRev, 'exigente': hasLowRating, 'anual': concls, 'secreto': totalWords > 2000000 ? 1 : 0 }; 
+            
+            for(let key in BADGES) { 
+                let card = _(`badge-card-${key}`); if(!card) continue; 
+                let prog = progresses[key] || 0; let target = BADGES[key].target; let pct = Math.min((prog / target) * 100, 100); 
+                if(pct >= 100) { 
+                    card.classList.remove('locked'); card.classList.add('unlocked'); 
+                    if(BADGES[key].secret) { card.querySelector('.badge-icon').innerText = '🔥'; card.querySelector('.badge-title').innerText = 'Living Legend'; } 
+                    if(!userGoals.unlockedBadges) userGoals.unlockedBadges = {}; 
+                    if(!userGoals.unlockedBadges[key]) { userGoals.unlockedBadges[key] = getToday().split('-').reverse().join('/'); } 
+                } 
+            } 
+        }
+
+        let currentModalBadge = ''; function openBadgeDetails(key) { let b = BADGES[key]; let isUnlocked = userGoals.unlockedBadges && userGoals.unlockedBadges[key] ? true : false; currentModalBadge = key; _('mb-icon').innerText = (b.secret && !isUnlocked) ? '❓' : (b.secret ? '🔥' : b.icon); _('mb-title').innerText = (b.secret && !isUnlocked) ? 'Hidden Achievement' : (b.secret ? 'Living Legend' : b.title); _('mb-desc').innerText = (b.secret && !isUnlocked) ? 'Keep reading to discover...' : b.desc; if(isUnlocked) { _('mb-date').innerText = `Unlocked on: ${userGoals.unlockedBadges[key]}`; _('mb-date').style.color = "var(--success)"; _('mb-date').style.borderColor = "var(--success)"; } else { _('mb-date').innerText = "🔒 Still locked"; _('mb-date').style.color = "var(--text-muted)"; _('mb-date').style.borderColor = "var(--border)"; } _('modal-badge').style.display = 'flex'; }
+        function checkFicExists() { let url = _('check-url').value.trim(); let found = db.find(x => x.lnk && (x.lnk.includes(url) || url.includes(x.lnk))); if(found) { alert(`Already have it! ${found.tit}`); } else { alert('All clear!'); } }
+        function spinRoulette() { let pool = db.filter(x => padronizarTexto(x.sta).includes('para ler') || padronizarTexto(x.sta).includes('pausa')); triggerRoulette(pool, "TBR Roulette"); }
+        function spinFavorites() { let pool = db.filter(x => parseFloat(x.rat) === 5 || x.fav === '1'); triggerRoulette(pool, "Reminisce ✨"); }
+        function triggerRoulette(pool, titleText) { if(pool.length === 0) return alert('Empty list!'); _('modal-roleta').style.display = 'flex'; _('btn-roleta-action').style.display = 'none'; _('roleta-header-title').innerText = titleText; _('roleta-title').innerText = "Drawing..."; let count = 0; roletaInterval = setInterval(() => { let rf = pool[Math.floor(Math.random() * pool.length)]; _('roleta-cover').src = rf.cov || ''; count++; if(count >= 20) { clearInterval(roletaInterval); _('roleta-title').innerText = rf.tit; _('btn-roleta-action').style.display = 'inline-block'; _('btn-roleta-action').onclick = () => { _('modal-roleta').style.display = 'none'; openModal(rf.id); }; } }, 100); }
+        function fecharRoleta() { clearInterval(roletaInterval); _('modal-roleta').style.display = 'none'; }
+        function addChapter() { let f=db.find(x=>x.id==activeFicId); if(f&&f.cap){ let p=f.cap.split('/'); if(!isNaN(parseInt(p[0]))){p[0]=parseInt(p[0])+1;f.cap=p.join('/');_('m-cap').innerText=`| Chaps: ${f.cap}`; logActivity('cap',1,activeFicId); alert("+1 Chap!");} } }
+        function addReread() { let f=db.find(x=>x.id==activeFicId); if(f){f.rer=(parseInt(f.rer)||0)+1;saveAllData();alert("+1 Reread!");} }
+        function setGoal(tipo) { let p = prompt("New Daily Chapter Goal?"); if(p && !isNaN(p)) { userGoals.capsPerDay = parseInt(p); saveAllData(); } }
+        function exportData() { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({db:db,logs:dailyLogs,goals:userGoals})],{type:"application/json"})); a.download='nymos_backup.json'; a.click(); }
+        function importData(e) { let file = e.target.files[0]; if (!file) return; let reader = new FileReader(); reader.onload = async (event) => { try { let data = JSON.parse(event.target.result); if(data.db) db = data.db; if(data.logs) dailyLogs = data.logs; if(data.goals) userGoals = data.goals; await saveAllData(); alert("Data recovered successfully!"); location.reload(); } catch(err) { alert("Error reading backup file."); } }; reader.readAsText(file); }
+    </script>
+</body>
+</html>
